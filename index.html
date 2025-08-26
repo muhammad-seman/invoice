@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Invoice Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-gradient-invoice {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .bg-gradient-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .invoice-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        .pattern-dots {
+            background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .hover-scale {
+            transition: transform 0.2s ease-in-out;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .preview-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-invoice min-h-screen pattern-dots">
+    <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold gradient-text mb-2">Invoice Generator Pro</h1>
+            <p class="text-white/80 text-lg">Create professional invoices in minutes</p>
+        </div>
+        
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Form Input -->
+            <div class="glass-effect rounded-2xl invoice-shadow p-8 hover-scale">
+                <div class="flex items-center mb-8">
+                    <div class="w-2 h-8 bg-gradient-card rounded-full mr-4"></div>
+                    <h2 class="text-2xl font-bold text-gray-800">Input Data Invoice</h2>
+                </div>
+                <form id="invoiceForm" class="space-y-4">
+                    <!-- Judul Invoice -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Judul Invoice</label>
+                        <input type="text" id="invoiceTitle" name="invoiceTitle" value="INVOICE" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50">
+                    </div>
+
+                    <!-- Logo Upload -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Logo</label>
+                        <input type="file" id="logoUpload" name="logoUpload" accept="image/*"
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
+                    </div>
+
+                    <!-- Informasi Penyedia -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Informasi Penyedia</label>
+                        <textarea id="providerInfo" name="providerInfo" rows="3" placeholder="Masukkan detail penyedia jasa..."
+                                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50 resize-none"></textarea>
+                    </div>
+
+                    <!-- Data Klien -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Klien</label>
+                        <input type="text" id="clientName" name="clientName" placeholder="Nama klien..."
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi Acara/Proyek</label>
+                        <textarea id="eventDescription" name="eventDescription" rows="2" placeholder="Deskripsi acara atau proyek..."
+                                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50 resize-none"></textarea>
+                    </div>
+
+                    <!-- Tabel Rincian -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Rincian Item</label>
+                        <div class="border border-gray-300 rounded-md overflow-hidden">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-2 py-2 text-center text-sm font-bold text-gray-700">No.</th>
+                                        <th class="px-2 py-2 text-center text-sm font-bold text-gray-700">Barang/Jasa</th>
+                                        <th class="px-2 py-2 text-center text-sm font-bold text-gray-700">Qty</th>
+                                        <th class="px-2 py-2 text-center text-sm font-bold text-gray-700">Harga Satuan (Rp)</th>
+                                        <th class="px-2 py-2 text-center text-sm font-bold text-gray-700">Jumlah (Rp)</th>
+                                        <th class="px-2 py-2 text-center text-sm font-bold text-gray-700">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsTable">
+                                    <tr>
+                                        <td class="px-2 py-2 text-center text-sm font-medium bg-gray-50">1</td>
+                                        <td class="px-2 py-2">
+                                            <input type="text" name="itemDescription[]" placeholder="Nama barang/jasa..."
+                                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 text-sm bg-white">
+                                        </td>
+                                        <td class="px-2 py-2">
+                                            <input type="number" name="itemQty[]" placeholder="1" min="1" value="1"
+                                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 text-sm bg-white">
+                                        </td>
+                                        <td class="px-2 py-2">
+                                            <input type="number" name="itemUnitPrice[]" placeholder="0" min="0"
+                                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 text-sm bg-white">
+                                        </td>
+                                        <td class="px-2 py-2">
+                                            <input type="number" name="itemAmount[]" placeholder="0" min="0" readonly
+                                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-600 font-medium">
+                                        </td>
+                                        <td class="px-2 py-2">
+                                            <button type="button" onclick="removeRow(this)" class="text-red-600 hover:text-red-800">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addRow()" class="mt-4 px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 transform hover:scale-105 shadow-lg font-semibold">
+                            ➕ Tambah Baris
+                        </button>
+                    </div>
+
+                    <!-- Pembayaran DP -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pembayaran DP (Rp)</label>
+                        <input type="number" id="dpAmount" name="dpAmount" value="0" min="0"
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50">
+                    </div>
+
+                    <!-- Catatan -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Catatan</label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="Catatan tambahan, instruksi pembayaran, dll..."
+                                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50 resize-none"></textarea>
+                    </div>
+
+                    <!-- Informasi Kontak -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Informasi Kontak & Rekening</label>
+                        <textarea id="contactInfo" name="contactInfo" rows="3" placeholder="Informasi kontak dan rekening bank..."
+                                  class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200 bg-gray-50/50 resize-none"></textarea>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="flex space-x-4 pt-4">
+                        <button type="button" onclick="generatePDF()" 
+                                class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-6 rounded-xl hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-300 transform hover:scale-105 shadow-lg font-semibold">
+                            📄 Generate PDF
+                        </button>
+                        <button type="button" onclick="resetForm()" 
+                                class="flex-1 bg-gradient-to-r from-gray-500 to-gray-600 text-white py-3 px-6 rounded-xl hover:from-gray-600 hover:to-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-300 transition-all duration-300 transform hover:scale-105 shadow-lg font-semibold">
+                            🔄 Reset Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Preview Invoice -->
+            <div class="glass-effect rounded-2xl invoice-shadow p-8 hover-scale">
+                <div class="flex items-center mb-8">
+                    <div class="w-2 h-8 bg-gradient-to-b from-green-400 to-blue-500 rounded-full mr-4"></div>
+                    <h2 class="text-2xl font-bold text-gray-800">Preview Invoice</h2>
+                </div>
+                <div id="invoicePreview" class="border-2 border-gray-200/50 rounded-xl p-10 preview-card min-h-96 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+                    <!-- Header -->
+                    <div class="flex justify-between items-start mb-8">
+                        <div>
+                            <img id="previewLogo" src="" alt="" class="max-h-16 mb-4 hidden">
+                            <h1 id="previewTitle" class="text-3xl font-bold text-gray-800 mb-2">INVOICE</h1>
+                            <div class="text-sm text-gray-600">
+                                <div>No. Invoice: <span id="previewInvoiceNumber" class="font-semibold"></span></div>
+                                <div>Tanggal: <span id="previewDate" class="font-semibold"></span></div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div id="previewProviderInfo" class="text-sm text-gray-600 whitespace-pre-line"></div>
+                        </div>
+                    </div>
+
+                    <!-- Client Info -->
+                    <div class="mb-6">
+                        <div class="text-sm font-medium text-gray-700 mb-1">Kepada:</div>
+                        <div id="previewClientName" class="font-semibold text-gray-800"></div>
+                        <div id="previewEventDescription" class="text-sm text-gray-600 mt-1"></div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div class="mb-8">
+                        <table class="w-full border-2 border-gray-200 rounded-lg overflow-hidden shadow-md">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="border border-gray-300 px-3 py-2 text-center text-sm font-bold text-gray-700">No.</th>
+                                    <th class="border border-gray-300 px-3 py-2 text-center text-sm font-bold text-gray-700">Barang/Jasa</th>
+                                    <th class="border border-gray-300 px-3 py-2 text-center text-sm font-bold text-gray-700">Qty</th>
+                                    <th class="border border-gray-300 px-3 py-2 text-center text-sm font-bold text-gray-700">Harga Satuan</th>
+                                    <th class="border border-gray-300 px-3 py-2 text-center text-sm font-bold text-gray-700">Jumlah</th>
+                                </tr>
+                            </thead>
+                            <tbody id="previewItemsTable">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="flex justify-end mb-8">
+                        <div class="w-72 bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-xl shadow-inner border">
+                            <div class="flex justify-between py-2 border-b border-gray-300">
+                                <span class="text-sm font-medium">Subtotal:</span>
+                                <span id="previewSubtotal" class="text-sm font-semibold">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-gray-300">
+                                <span class="text-sm font-medium">DP:</span>
+                                <span id="previewDP" class="text-sm font-semibold">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between py-2 text-base font-bold">
+                                <span>Sisa Pembayaran:</span>
+                                <span id="previewRemaining" class="text-green-600">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div id="previewNotesSection" class="mb-6 hidden">
+                        <div class="text-sm font-medium text-gray-700 mb-2">Catatan:</div>
+                        <div id="previewNotes" class="text-sm text-gray-600 whitespace-pre-line"></div>
+                    </div>
+
+                    <!-- Contact Info -->
+                    <div id="previewContactSection" class="border-t border-gray-300 pt-4 hidden">
+                        <div class="text-sm font-medium text-gray-700 mb-2">Informasi Kontak:</div>
+                        <div id="previewContactInfo" class="text-sm text-gray-600 whitespace-pre-line"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
